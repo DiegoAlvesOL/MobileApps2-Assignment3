@@ -1,0 +1,28 @@
+# macOS
+.DS_Store
+
+# Android Studio / IntelliJ
+.idea/
+*.iml
+
+# Gradle e builds
+.gradle/
+.kotlin/
+build/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Arquivos locais (caminho do SDK)
+local.properties
+
+# Chaves de assinatura e segredos
+*.jks
+*.keystore
+.env
+
+# Firebase CLI
+firebase-debug.log
+.firebase/
+
+# google-services.json NÃO é ignorado: o Card 1.1 faz commit dele.
