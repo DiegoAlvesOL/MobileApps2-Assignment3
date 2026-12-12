@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "19426746977",
+    "project_id": "customerbalanceapp-fdc0e",
+    "storage_bucket": "customerbalanceapp-fdc0e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:19426746977:android:6acd7a6861007469e1c020",
+        "android_client_info": {
+          "package_name": "com.diegoalves.customerbalanceapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCCQJxrZqee0I62-Y8HtCN-GizTytCGNZQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
