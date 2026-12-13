@@ -49,7 +49,7 @@ fun CustomersScreen(
     )
 }
 
-//
+// Desenha a tela com os dados recebidos, por isso funciona no Preview.
 @Composable
 private fun CustomersContent(
     customers: List<Customer>,
