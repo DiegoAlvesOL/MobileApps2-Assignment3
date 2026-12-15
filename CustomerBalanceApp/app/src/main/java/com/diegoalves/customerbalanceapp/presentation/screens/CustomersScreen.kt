@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -43,6 +44,9 @@ fun CustomersScreen(
         customers = customersViewModel.customers,
         isLoading = customersViewModel.isLoading,
         errorMessage = customersViewModel.errorMessage,
+        customerCount = customersViewModel.customerCount,
+        totalBalance = customersViewModel.totalBalance,
+        onCalculateTotalClick = { customersViewModel.calculateTotal() },
         onAddCustomerClick = onAddCustomerClick,
         onBackToMenuClick = onBackToMenuClick,
         modifier = modifier
@@ -55,6 +59,9 @@ private fun CustomersContent(
     customers: List<Customer>,
     isLoading: Boolean,
     errorMessage: String?,
+    customerCount: Int?,
+    totalBalance: BigDecimal?,
+    onCalculateTotalClick: () -> Unit,
     onAddCustomerClick: () -> Unit,
     onBackToMenuClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -87,6 +94,20 @@ private fun CustomersContent(
                     balance = formatBalance(BigDecimal.valueOf(customer.balance)),
                     isHeader = false
                 )
+            }
+        }
+
+        Button(onClick = onCalculateTotalClick) {
+            Text(text = "Calculate total")
+        }
+
+        // O quadro só aparece depois do toque no botão.
+        if (customerCount != null && totalBalance != null) {
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Text(text = "Customers: $customerCount")
+                    Text(text = "Total balance: ${formatBalance(totalBalance)}")
+                }
             }
         }
 
@@ -136,6 +157,9 @@ private fun CustomersContentPreview() {
         ),
         isLoading = false,
         errorMessage = null,
+        customerCount = 2,
+        totalBalance = BigDecimal("300.00"),
+        onCalculateTotalClick = {},
         onAddCustomerClick = {},
         onBackToMenuClick = {}
     )
