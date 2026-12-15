@@ -39,7 +39,7 @@ class LightSensorReader (context: Context) {
                 onValueChanged(event.values[0])
             }
 
-            override fun onAccuracyChanged(sendor: Sensor?, accyracy: Int){
+            override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int){
 
             }
         }
