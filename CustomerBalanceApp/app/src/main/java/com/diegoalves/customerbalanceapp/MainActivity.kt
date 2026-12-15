@@ -72,6 +72,7 @@ private fun AppNavigation() {
             }
             AppScreen.CUSTOMER_ENTRY -> {
                 CustomerEntryScreen(
+                    onCustomerSaved = { currentScreen = AppScreen.CUSTOMERS },
                     onCancelClick = { currentScreen = AppScreen.CUSTOMERS },
                     modifier = screenModifier
                 )
