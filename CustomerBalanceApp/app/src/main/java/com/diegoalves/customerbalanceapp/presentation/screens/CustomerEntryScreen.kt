@@ -1,4 +1,4 @@
-// Propósito : Tela de cadastro de cliente. Nesta versão só tem o botão Cancel.
+// Propósito : Tela de cadastro de cliente.
 // Consumido por: MainActivity
 // Camada    : presentation
 package com.diegoalves.customerbalanceapp.presentation.screens
