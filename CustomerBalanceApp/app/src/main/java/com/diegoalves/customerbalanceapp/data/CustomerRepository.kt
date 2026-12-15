@@ -6,7 +6,7 @@ package com.diegoalves.customerbalanceapp.data
 import com.diegoalves.customerbalanceapp.business.model.Customer
 import com.google.firebase.firestore.CollectionReference
 import com.google.firebase.firestore.FirebaseFirestore
-import com.google.rpc.QuotaFailure
+
 
 class CustomerRepository (
     private val firestore: FirebaseFirestore = FirebaseFirestore.getInstance()
@@ -27,6 +27,21 @@ class CustomerRepository (
                 onFailure(exception)
             }
     }
+
+    fun saveCustomer(
+        customer: Customer,
+        onSuccess: () -> Unit,
+        onFailure: (Exception) -> Unit
+    ){
+        customersCollection.document(customer.id.toString()).set(customer)
+            .addOnSuccessListener { _ ->
+                onSuccess()
+            }
+            .addOnFailureListener { exception ->
+                onFailure(exception)
+            }
+    }
+
 
 
     private companion object{
