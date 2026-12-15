@@ -1,4 +1,4 @@
-// Propósito : Tela do sensor de luz. Nesta versão só tem o botão de voltar.
+// Propósito : Tela do sensor de luz.
 // Consumido por: MainActivity
 // Camada    : presentation
 package com.diegoalves.customerbalanceapp.presentation.screens

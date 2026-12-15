@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -43,6 +44,9 @@ fun CustomersScreen(
         customers = customersViewModel.customers,
         isLoading = customersViewModel.isLoading,
         errorMessage = customersViewModel.errorMessage,
+        customerCount = customersViewModel.customerCount,
+        totalBalance = customersViewModel.totalBalance,
+        onCalculateTotalClick = { customersViewModel.calculateTotal() },
         onAddCustomerClick = onAddCustomerClick,
         onBackToMenuClick = onBackToMenuClick,
         modifier = modifier
@@ -55,10 +59,24 @@ private fun CustomersContent(
     customers: List<Customer>,
     isLoading: Boolean,
     errorMessage: String?,
+    customerCount: Int?,
+    totalBalance: BigDecimal?,
+    onCalculateTotalClick: () -> Unit,
     onAddCustomerClick: () -> Unit,
     onBackToMenuClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    // Enquanto não houve cálculo, a linha de dados do total fica vazia.
+    var customerCountText: String = ""
+    if (customerCount != null) {
+        customerCountText = customerCount.toString()
+    }
+
+    var totalBalanceText: String = ""
+    if (totalBalance != null) {
+        totalBalanceText = formatBalance(totalBalance)
+    }
+
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -87,6 +105,30 @@ private fun CustomersContent(
                     balance = formatBalance(BigDecimal.valueOf(customer.balance)),
                     isHeader = false
                 )
+            }
+        }
+
+        // Quadro do total: cabeçalho fixo, linha de dados e o botão dentro do mesmo quadro.
+        Card(modifier = Modifier.fillMaxWidth()) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                TotalSummaryRow(
+                    customersText = "Customers",
+                    totalBalanceText = "Total balance",
+                    isHeader = true
+                )
+                HorizontalDivider()
+                TotalSummaryRow(
+                    customersText = customerCountText,
+                    totalBalanceText = totalBalanceText,
+                    isHeader = false
+                )
+
+                Button(onClick = onCalculateTotalClick) {
+                    Text(text = "Calculate total")
+                }
             }
         }
 
@@ -121,6 +163,24 @@ private fun CustomerRow(
     }
 }
 
+// Estrutura da tabela do total: serve para o cabeçalho e para a linha de dados
+@Composable
+private fun TotalSummaryRow(
+    customersText: String,
+    totalBalanceText: String,
+    isHeader: Boolean
+) {
+    var fontWeight: FontWeight = FontWeight.Normal
+    if (isHeader) {
+        fontWeight = FontWeight.Bold
+    }
+
+    Row(modifier = Modifier.fillMaxWidth()) {
+        Text(text = customersText, modifier = Modifier.weight(0.5f), fontWeight = fontWeight)
+        Text(text = totalBalanceText, modifier = Modifier.weight(0.5f), fontWeight = fontWeight)
+    }
+}
+
 private fun formatBalance(value: BigDecimal): String {
     return value.setScale(2, RoundingMode.HALF_UP).toPlainString()
 }
@@ -136,6 +196,9 @@ private fun CustomersContentPreview() {
         ),
         isLoading = false,
         errorMessage = null,
+        customerCount = 2,
+        totalBalance = BigDecimal("300.00"),
+        onCalculateTotalClick = {},
         onAddCustomerClick = {},
         onBackToMenuClick = {}
     )

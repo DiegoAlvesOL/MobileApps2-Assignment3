@@ -7,7 +7,7 @@ import com.diegoalves.customerbalanceapp.business.model.Customer
 import com.diegoalves.customerbalanceapp.business.validation.BalanceValidationResult
 import com.diegoalves.customerbalanceapp.business.validation.BalanceValidator
 import com.diegoalves.customerbalanceapp.data.CustomerRepository
-import org.w3c.dom.Text
+import java.math.BigDecimal
 
 
 class CustomerService(
@@ -26,6 +26,28 @@ class CustomerService(
             onFailure = onFailure
         )
     }
+
+
+    // função para calcular o total somando todos os clientes. Como a conta é feita aqui os a tela só mostra o dado.
+    fun calculateTotal(
+        onCalculated: (customerCount: Int, totalBalance: BigDecimal) -> Unit,
+        onFailure: (Exception) -> Unit
+    ) {
+        customerRepository.getAllCustomers(
+            onSuccess = { storedCustomers ->
+                var totalBalance: BigDecimal = BigDecimal.ZERO
+
+                for (customer in storedCustomers) {
+                    totalBalance = totalBalance + BigDecimal.valueOf(customer.balance)
+                }
+
+                onCalculated(storedCustomers.size, totalBalance)
+            },
+            onFailure = onFailure
+        )
+    }
+
+
 
     // Função para cadastrar clientes depende de outras duas funções uma para salvar o cliente e outra para gerar o ID. Antes de salvar, a função de save busca o maior ID existente que é a função calculateNextId  e soma 1, garantindo assim que cada novo cliente receba um ID único e crescente.
 
