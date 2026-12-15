@@ -10,6 +10,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import com.diegoalves.customerbalanceapp.business.model.Customer
 import com.diegoalves.customerbalanceapp.business.service.CustomerService
+import java.math.BigDecimal
 
 class CustomersViewModel (
     private val customerService: CustomerService = CustomerService()
@@ -25,9 +26,18 @@ class CustomersViewModel (
         private set
 
 
+    var customerCount: Int? by mutableStateOf(null)
+        private set
+
+    var totalBalance: BigDecimal? by mutableStateOf(null)
+        private set
+
+
     fun loadCustomers(){
         isLoading = true
         errorMessage = null
+        customerCount = null
+        totalBalance = null
 
 
         customerService.getCustomers(
@@ -41,4 +51,20 @@ class CustomersViewModel (
             }
         )
     }
+
+    // Pede ao serviço a quantidade de clientes e a soma dos saldos.
+    fun calculateTotal() {
+        errorMessage = null
+
+        customerService.calculateTotal(
+            onCalculated = { calculatedCount, calculatedTotal ->
+                customerCount = calculatedCount
+                totalBalance = calculatedTotal
+            },
+            onFailure = { exception ->
+                errorMessage = "Could not calculate the total: ${exception.message}"
+            }
+        )
+    }
+
 }
