@@ -66,6 +66,17 @@ private fun CustomersContent(
     onBackToMenuClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    // Enquanto não houve cálculo, a linha de dados do total fica vazia.
+    var customerCountText: String = ""
+    if (customerCount != null) {
+        customerCountText = customerCount.toString()
+    }
+
+    var totalBalanceText: String = ""
+    if (totalBalance != null) {
+        totalBalanceText = formatBalance(totalBalance)
+    }
+
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -97,16 +108,26 @@ private fun CustomersContent(
             }
         }
 
-        Button(onClick = onCalculateTotalClick) {
-            Text(text = "Calculate total")
-        }
+        // Quadro do total: cabeçalho fixo, linha de dados e o botão dentro do mesmo quadro.
+        Card(modifier = Modifier.fillMaxWidth()) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                TotalSummaryRow(
+                    customersText = "Customers",
+                    totalBalanceText = "Total balance",
+                    isHeader = true
+                )
+                HorizontalDivider()
+                TotalSummaryRow(
+                    customersText = customerCountText,
+                    totalBalanceText = totalBalanceText,
+                    isHeader = false
+                )
 
-        // O quadro só aparece depois do toque no botão.
-        if (customerCount != null && totalBalance != null) {
-            Card(modifier = Modifier.fillMaxWidth()) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Text(text = "Customers: $customerCount")
-                    Text(text = "Total balance: ${formatBalance(totalBalance)}")
+                Button(onClick = onCalculateTotalClick) {
+                    Text(text = "Calculate total")
                 }
             }
         }
@@ -139,6 +160,24 @@ private fun CustomerRow(
         Text(text = name, modifier = Modifier.weight(0.30f), fontWeight = fontWeight)
         Text(text = location, modifier = Modifier.weight(0.30f), fontWeight = fontWeight)
         Text(text = balance, modifier = Modifier.weight(0.25f), fontWeight = fontWeight)
+    }
+}
+
+// Estrutura da tabela do total: serve para o cabeçalho e para a linha de dados
+@Composable
+private fun TotalSummaryRow(
+    customersText: String,
+    totalBalanceText: String,
+    isHeader: Boolean
+) {
+    var fontWeight: FontWeight = FontWeight.Normal
+    if (isHeader) {
+        fontWeight = FontWeight.Bold
+    }
+
+    Row(modifier = Modifier.fillMaxWidth()) {
+        Text(text = customersText, modifier = Modifier.weight(0.5f), fontWeight = fontWeight)
+        Text(text = totalBalanceText, modifier = Modifier.weight(0.5f), fontWeight = fontWeight)
     }
 }
 
