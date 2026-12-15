@@ -1,9 +1,8 @@
-// Propósito : Tela do sensor de luz.
+// Propósito : Tela do sensor de luz: valor atual, botão de captura, valores capturados e média.
 // Consumido por: MainActivity
 // Camada    : presentation
 package com.diegoalves.customerbalanceapp.presentation.screens
 
-import android.icu.text.FormattedValue
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -21,12 +20,9 @@ import com.diegoalves.customerbalanceapp.presentation.viewmodel.LightSensorViewM
 import com.diegoalves.customerbalanceapp.ui.theme.CustomerBalanceAppTheme
 import java.util.Locale
 
-/**
- * Tela do sensor de luz (provisória).
- *
- * @param onBackToMenuClick chamado quando o usuário toca em "Back to menu".
- * @param modifier modificador de layout recebido de quem chama a tela.
- */
+
+// Tela do sensor de luz, ligada ao ViewModel.
+// Liga e desliga a leitura do sensor junto com a tela e repassa o estado para a LightSensorContent desenhar.
 @Composable
 fun LightSensorScreen(
     onBackToMenuClick: () -> Unit,
@@ -44,20 +40,28 @@ fun LightSensorScreen(
     LightSensorContent(
         isSensorAvailable = lightSensorViewModel.isSensorAvailable,
         currentValue = lightSensorViewModel.currentValue,
+        capturedValues = lightSensorViewModel.capturedValues,
+        averageValue = lightSensorViewModel.averageValue,
+        onCaptureClick = { lightSensorViewModel.captureCurrentValue() },
         onBackToMenuClick = onBackToMenuClick,
         modifier = modifier
     )
 }
 
+//Desenho da tela do sensor de luz. Não conhece o ViewModel, só recebe os dados
+// por parâmetro, o que permite o @Preview.
 @Composable
 fun LightSensorContent(
     isSensorAvailable: Boolean,
     currentValue: Float?,
+    capturedValues: List<Float>,
+    averageValue: Double?,
+    onCaptureClick: () -> Unit,
     onBackToMenuClick: () -> Unit,
     modifier: Modifier = Modifier
-){
+) {
     Column(
-        modifier= modifier
+        modifier = modifier
             .fillMaxSize()
             .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
@@ -66,10 +70,28 @@ fun LightSensorContent(
 
         if (!isSensorAvailable) {
             Text(text = "This device has no light sensor.")
-        } else if (currentValue == null) {
-            Text(text = "Current value: waiting for the sensor...")
         } else {
-            Text(text = "Current value: ${formatLux(currentValue.toDouble())} lux")
+            if (currentValue == null) {
+                Text(text = "Current value: waiting for the sensor...")
+            } else {
+                Text(text = "Current value: ${formatLux(currentValue.toDouble())} lux")
+            }
+
+            Button(
+                onClick = onCaptureClick,
+                enabled = currentValue != null
+            ) {
+                Text(text = "Capture")
+            }
+
+            if (averageValue != null) {
+                val capturedText: String = capturedValues.joinToString(separator = ", ") { capturedValue ->
+                    formatLux(capturedValue.toDouble())
+                }
+
+                Text(text = "Captured: $capturedText")
+                Text(text = "Average: ${formatLux(averageValue)}")
+            }
         }
 
         Button(onClick = onBackToMenuClick) {
@@ -78,13 +100,13 @@ fun LightSensorContent(
     }
 }
 
-private fun formatLux(value: Double): String{
+//Formata um valor em lux com uma casa decimal, sempre com ponto.
+private fun formatLux(value: Double): String {
     return String.format(Locale.US, "%.1f", value)
 }
 
 
-
-//preview do estado em que o aparelho não tem sensor o sensor.
+//Preview do estado em que o aparelho não tem sensor.
 @Preview(showBackground = true, name = "Sem sensor")
 @Composable
 private fun LightSensorContentNoSensorPreview() {
@@ -92,6 +114,9 @@ private fun LightSensorContentNoSensorPreview() {
         LightSensorContent(
             isSensorAvailable = false,
             currentValue = null,
+            capturedValues = emptyList(),
+            averageValue = null,
+            onCaptureClick = {},
             onBackToMenuClick = {}
         )
     }
@@ -106,13 +131,16 @@ private fun LightSensorContentWaitingPreview() {
         LightSensorContent(
             isSensorAvailable = true,
             currentValue = null,
+            capturedValues = emptyList(),
+            averageValue = null,
+            onCaptureClick = {},
             onBackToMenuClick = {}
         )
     }
 }
 
 
-// Preview do estado em que o sensor já enviou um valor.
+//Preview do estado em que o sensor já enviou um valor, mas nada foi capturado.
 @Preview(showBackground = true, name = "Com valor")
 @Composable
 private fun LightSensorContentWithValuePreview() {
@@ -120,8 +148,27 @@ private fun LightSensorContentWithValuePreview() {
         LightSensorContent(
             isSensorAvailable = true,
             currentValue = 320.5f,
+            capturedValues = emptyList(),
+            averageValue = null,
+            onCaptureClick = {},
             onBackToMenuClick = {}
         )
     }
 }
 
+
+//Preview do estado com três valores capturados e a média calculada.
+@Preview(showBackground = true, name = "Com capturas")
+@Composable
+private fun LightSensorContentWithCapturesPreview() {
+    CustomerBalanceAppTheme {
+        LightSensorContent(
+            isSensorAvailable = true,
+            currentValue = 300.0f,
+            capturedValues = listOf(100.0f, 200.0f, 300.0f),
+            averageValue = 200.0,
+            onCaptureClick = {},
+            onBackToMenuClick = {}
+        )
+    }
+}
